@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DudhKhata • दूध खाता</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0; padding: 0; min-height: 100dvh; width: 100%;
+      overscroll-behavior-x: none; touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; touch-action: manipulation;
+    }
+    button, a { touch-action: manipulation; }
+    body.dk-dark {
+      background: radial-gradient(circle at 15% 8%, rgba(217,119,6,0.22), transparent 45%),
+                  radial-gradient(circle at 85% 18%, rgba(21,128,61,0.16), transparent 45%),
+                  linear-gradient(180deg, #1E120A 0%, #130C07 65%, #0B0704 100%);
+      color: #F8EFE2;
+    }
+    body.dk-light {
+      background: radial-gradient(circle at 15% 8%, rgba(217,119,6,0.16), transparent 45%),
+                  radial-gradient(circle at 85% 18%, rgba(21,128,61,0.14), transparent 45%),
+                  linear-gradient(180deg, #F6E9D0 0%, #EAD6B2 65%, #DEC394 100%);
+      color: #2A190D;
+    }
+    .dk-card {
+      background: rgba(38, 24, 14, 0.96);
+      border: 1px solid rgba(217, 119, 6, 0.36);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+    body.dk-light .dk-card {
+      background: rgba(255, 250, 239, 0.98);
+      border: 1px solid rgba(146, 64, 14, 0.25);
+      box-shadow: 0 8px 20px rgba(66, 36, 12, 0.08);
+    }
+    .dk-input {
+      background: rgba(18, 11, 7, 0.96);
+      border: 1px solid rgba(217, 119, 6, 0.42);
+      color: #F8EFE2;
+    }
+    body.dk-light .dk-input {
+      background: rgba(255, 254, 250, 0.98);
+      border: 1px solid rgba(146, 64, 14, 0.32);
+      color: #2A190D;
+    }
+    main { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+    .dk-bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 60;
+      background: #050302;
+      border-top: 2px solid rgba(217, 119, 6, 0.45);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -10px 30px #050302;
+    }
+    .dk-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: 100%;
+      height: 58px;
+      align-items: center;
+      background: #050302;
+    }
+
+    #dk-splash {
+      background:
+        radial-gradient(circle at 50% 44%, rgba(251, 191, 36, 0.2), transparent 54%),
+        linear-gradient(175deg, #24140A 0%, #130B06 62%, #080503 100%);
+      transition: opacity 0.42s ease;
+    }
+    #dk-splash.fade { opacity: 0; pointer-events: none; }
+    #dk-splash.gone { display: none !important; }
+
+    @keyframes dkRipple {
+      0% { transform: scale(0.72); opacity: 0.72; }
+      100% { transform: scale(1.78); opacity: 0; }
+    }
+    @keyframes dkBadgeIn {
+      0% { opacity: 0; transform: scale(0.82); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes dkWaveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .dk-ripple { animation: dkRipple 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .dk-ripple-2 { animation-delay: 0.7s; }
+    .dk-ripple-3 { animation-delay: 1.4s; }
+    .dk-badge-in { animation: dkBadgeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .dk-wave { animation: dkWaveSlide 3.4s linear infinite; }
+  </style>
+</head>
+<body class="dk-dark">
+
+  <div id="dk-splash" class="fixed inset-0 z-[120] flex flex-col items-center justify-center px-6 text-amber-50 overflow-hidden">
+    <div class="relative w-36 h-36 flex items-center justify-center">
+      <div class="dk-ripple absolute inset-0 rounded-full border-2 border-amber-300/60"></div>
+      <div class="dk-ripple dk-ripple-2 absolute inset-0 rounded-full border-2 border-emerald-400/50"></div>
+      <div class="dk-ripple dk-ripple-3 absolute inset-0 rounded-full border border-amber-100/40"></div>
+      <div class="dk-badge-in relative w-28 h-28 rounded-full bg-gradient-to-br from-amber-500 via-amber-700 to-emerald-900 border-2 border-amber-200/60 shadow-2xl flex flex-col items-center justify-center overflow-hidden">
+        <img id="splash-logo" alt="Dairy" class="w-full h-full object-cover hidden" />
+        <div id="splash-fallback" class="flex flex-col items-center justify-center">
+          <span class="text-4xl leading-none">🥛</span>
+          <span class="mt-1 text-xs font-black tracking-widest text-amber-100">DK</span>
+        </div>
+      </div>
+    </div>
+    <div class="mt-7 text-center">
+      <h1 class="text-3xl font-black text-amber-100">DudhKhata • <span class="text-emerald-400">दूध खाता</span></h1>
+      <p class="mt-1 text-xs font-semibold text-amber-200/80">हर ग्राहक की अपनी दर, हर तारीख का हिसाब</p>
+    </div>
+    <div class="mt-8 w-56 h-7 rounded-full bg-white/10 border border-amber-300/30 overflow-hidden relative">
+      <svg class="dk-wave absolute bottom-0 left-0 w-[200%] h-6" viewBox="0 0 400 24" preserveAspectRatio="none">
+        <path d="M0 10 Q 50 2 100 10 T 200 10 T 300 10 T 400 10 L 400 24 L 0 24 Z" fill="rgba(254, 243, 199, 0.85)"/>
+      </svg>
+    </div>
+    <button type="button" onclick="dkSkipSplash()" class="mt-6 px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/40 text-xs font-black text-amber-100">
+      आगे बढ़ें ▶
+    </button>
+  </div>
+
+  <header class="sticky top-0 z-30 border-b border-amber-600/30 bg-[#1A1009]/98 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-600 to-emerald-800 flex items-center justify-center text-lg font-black text-amber-50 shrink-0 overflow-hidden border border-amber-300/40">
+          <img id="hdr-logo" alt="Logo" class="w-full h-full object-cover hidden" />
+          <span id="hdr-emoji">🥛</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hdr-shop" class="text-sm sm:text-base font-black truncate">श्री श्याम गाय-भैंस डेयरी</h1>
+          <p id="hdr-meta" class="text-[11px] font-semibold text-amber-300/85 truncate">DudhKhata • 3 घर</p>
+        </div>
+      </div>
+      <button type="button" onclick="dkOpenExtraModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-amber-950 text-xs font-black shrink-0 shadow whitespace-nowrap">
+        ⚡ एक्स्ट्रा
+      </button>
+    </div>
+  </header>
+
+  <div id="dk-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[130] hidden px-4 py-2 rounded-xl bg-[#2B1A0E] text-amber-100 border border-amber-400/50 text-xs font-black shadow-2xl max-w-[92vw] text-center"></div>
+
+  <main class="max-w-5xl mx-auto px-3.5 pt-4 space-y-4">
+    <section id="view-today" class="dk-view space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-amber-800 via-amber-900 to-emerald-950 text-amber-50 p-3.5 border border-amber-400/30 space-y-2.5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black text-amber-200">🐄 आज का फेरा (घर नंबर प्राथमिकता अनुसार)</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="dkShiftRouteDate(-1)" class="px-2.5 py-1.5 rounded-xl bg-black/35 border border-amber-300/40 text-xs font-black">◀</button>
+            <input type="date" id="route-date" onchange="dkOnRouteChange()" class="px-2.5 py-1.5 rounded-xl bg-black/35 border border-amber-300/40 text-amber-50 text-xs font-bold" />
+            <button type="button" onclick="dkShiftRouteDate(1)" class="px-2.5 py-1.5 rounded-xl bg-black/35 border border-amber-300/40 text-xs font-black">▶</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 bg-black/25 p-1 rounded-xl">
+          <button type="button" id="shift-morning" onclick="dkSetShift('morning')" class="py-2 rounded-lg text-xs font-black bg-amber-300 text-amber-950">🌅 सुबह (Morning)</button>
+          <button type="button" id="shift-evening" onclick="dkSetShift('evening')" class="py-2 rounded-lg text-xs font-black text-amber-100">🌇 शाम (Evening)</button>
+        </div>
+      </div>
+      <div id="route-active"></div>
+      <div id="route-completed"></div>
+    </section>
+
+    <section id="view-customers" class="dk-view hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-black">ग्राहक सूची</h2>
+          <p class="text-xs opacity-75">हर ग्राहक की अपनी दर • ▲ / ▼ से घर नंबर बदलें</p>
+        </div>
+        <button type="button" onclick="dkOpenCustomerModal()" class="px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-black shadow">+ नया ग्राहक</button>
+      </div>
+      <div id="customers-grid" class="grid sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <section id="view-khata" class="dk-view hidden space-y-4">
+      <div class="dk-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="dkShiftKhataMonth(-1)" class="px-3 py-2 rounded-xl dk-input text-xs font-black">◀</button>
+            <h2 id="khata-month-label" class="text-base font-black px-1">दिसंबर 2026</h2>
+            <button type="button" onclick="dkShiftKhataMonth(1)" class="px-3 py-2 rounded-xl dk-input text-xs font-black">▶</button>
+          </div>
+          <select id="khata-cust-select" onchange="renderKhata()" class="dk-input px-3 py-2 rounded-xl text-xs font-bold max-w-[210px]"></select>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">कुल दूध</span><b id="k-kg" class="text-sm font-black">0.0 kg</b></div>
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">कुल बिल</span><b id="k-bill" class="text-sm font-black">₹0</b></div>
+          <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-600/25"><span class="block text-[10px] opacity-75">जमा</span><b id="k-paid" class="text-sm font-black text-emerald-400">₹0</b></div>
+          <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-600/25"><span class="block text-[10px] opacity-75">बकाया</span><b id="k-due" class="text-sm font-black text-rose-400">₹0</b></div>
+        </div>
+      </div>
+      <div id="khata-cards" class="space-y-3"></div>
+    </section>
+
+    <section id="view-income" class="dk-view hidden space-y-4">
+      <div class="dk-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="dkShiftIncomeMonth(-1)" class="px-3 py-2 rounded-xl dk-input text-xs font-black">◀</button>
+          <h2 id="inc-month-label" class="text-base font-black px-1">दिसंबर 2026</h2>
+          <button type="button" onclick="dkShiftIncomeMonth(1)" class="px-3 py-2 rounded-xl dk-input text-xs font-black">▶</button>
+        </div>
+        <button type="button" onclick="dkDownloadIncomePdf()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black shadow">📄 डाउनलोड मंथली इनकम रिसिप्ट</button>
+      </div>
+      <div id="income-card" class="dk-card rounded-2xl p-4 space-y-4">
+        <div class="flex items-start justify-between gap-2 border-b border-amber-600/25 pb-3">
+          <div>
+            <h3 id="inc-shop" class="text-base font-black">श्री श्याम गाय-भैंस डेयरी</h3>
+            <p id="inc-sub" class="text-xs opacity-80"></p>
+          </div>
+          <span id="inc-badge" class="px-2.5 py-1 rounded-lg bg-amber-700 text-amber-50 text-xs font-black">2026-12</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">कुल बेचा दूध</span><b id="inc-kg" class="text-base font-black">0.0 kg</b></div>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">कुल आमदनी</span><b id="inc-bill" class="text-base font-black">₹0</b></div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-600/25"><span class="block text-[10px] opacity-75">जमा भुगतान</span><b id="inc-paid" class="text-base font-black text-emerald-400">₹0</b></div>
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-600/25"><span class="block text-[10px] opacity-75">कुल बकाया</span><b id="inc-due" class="text-base font-black text-rose-400">₹0</b></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b-2 border-amber-600/35">
+                <th class="py-2 pr-2 font-black">ग्राहक</th>
+                <th class="py-2 px-2 font-black text-right">दूध (kg)</th>
+                <th class="py-2 px-2 font-black text-right">बिल (₹)</th>
+                <th class="py-2 px-2 font-black text-right">जमा (₹)</th>
+                <th class="py-2 pl-2 font-black text-right">बकाया (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="inc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rate" class="dk-view hidden space-y-4">
+      <div class="dk-card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-black">🎨 थीम (Dark / Light)</h2>
+          <p class="text-xs opacity-75">मेन हेडर से हटाकर थीम विकल्प यहाँ रखा गया है।</p>
+        </div>
+        <button type="button" onclick="dkToggleTheme()" class="px-4 py-2.5 rounded-xl bg-amber-700 text-amber-50 text-xs font-black">
+          <span id="theme-label">☀️ Light करें</span>
+        </button>
+      </div>
+
+      <form onsubmit="dkSaveSettings(event)" class="dk-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-lg font-black">🏪 डेयरी जानकारी (सेटिंग्स)</h2>
+        <p class="text-xs opacity-75">दूध की दर अब हर ग्राहक की प्रोफ़ाइल / <b>बदलें</b> से वहीं सेट होती है।</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input type="text" id="s-shop" required placeholder="डेयरी का नाम" class="dk-input px-3 py-2.5 rounded-xl text-sm font-bold" />
+          <input type="text" id="s-owner" required placeholder="विक्रेता का नाम" class="dk-input px-3 py-2.5 rounded-xl text-sm font-bold" />
+          <input type="tel" id="s-phone" required placeholder="फ़ोन / WhatsApp" class="dk-input px-3 py-2.5 rounded-xl text-sm font-bold" />
+          <input type="text" id="s-upi" placeholder="UPI ID (जैसे dairy@upi)" class="dk-input px-3 py-2.5 rounded-xl text-sm font-bold" />
+        </div>
+        <input type="text" id="s-address" required placeholder="पता" class="dk-input w-full px-3 py-2.5 rounded-xl text-sm font-bold" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-black">✓ डेयरी जानकारी सेव करें</button>
+      </form>
+
+      <div class="dk-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-base font-black">🖼️ डेयरी वाले की फ़ोटो / लोगो / दुकान की फ़ोटो</h3>
+        <p class="text-xs opacity-75">यह फ़ोटो ऐप के हेडर और हर बिल के सबसे ऊपर छपेगी।</p>
+        <input type="file" accept="image/*" onchange="dkUploadLogo(event)" class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+        <div class="flex items-center gap-3">
+          <img id="logo-preview" alt="Dairy Logo" class="w-24 h-24 rounded-2xl bg-white p-1 border border-amber-400 object-cover hidden" />
+          <div class="space-y-2">
+            <p id="logo-status" class="text-xs opacity-80">कोई फ़ोटो अपलोड नहीं है।</p>
+            <button type="button" onclick="dkClearLogo()" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-bold">फ़ोटो हटाएँ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dk-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-base font-black">🔳 UPI QR कोड अपलोड करें</h3>
+        <input type="file" accept="image/*" onchange="dkUploadQr(event)" class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+        <div class="flex items-center gap-3">
+          <img id="qr-preview" alt="QR" class="w-24 h-24 rounded-xl bg-white p-1 border border-amber-400 object-contain hidden" />
+          <div class="space-y-2">
+            <p id="qr-status" class="text-xs opacity-80">कोई QR अपलोड नहीं है।</p>
+            <button type="button" onclick="dkClearQr()" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-bold">QR हटाएँ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dk-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-base font-black">💾 JSON बैकअप और रिस्टोर</h3>
+        <p class="text-xs opacity-80">पूरा डेटा JSON फ़ाइल में एक्सपोर्ट करें या वापस इम्पोर्ट करें।</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="dkExportJson()" class="py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-black">📤 JSON एक्सपोर्ट</button>
+          <label class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black text-center cursor-pointer">
+            📥 JSON इम्पोर्ट
+            <input type="file" accept=".json,application/json" onchange="dkImportJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Extra / Walk-in Profiles Modal -->
+  <div id="modal-extra" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-lg rounded-3xl p-5 space-y-3 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 border-b border-amber-600/25 pb-2.5">
+        <div>
+          <h3 class="text-base font-black">⚡ एक्स्ट्रा दूध प्रोफ़ाइलें</h3>
+          <p class="text-[11px] opacity-75">प्रोफ़ाइल पर टैप करें और आज/अगले दिन का दूध जोड़ें</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="dkOpenExtraEntryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-black">+ जोड़ें</button>
+          <button type="button" onclick="dkCloseModal('modal-extra')" class="px-2.5 py-1.5 rounded-xl dk-input text-xs font-black">✕</button>
+        </div>
+      </div>
+      <div id="extra-summary" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
+      <div id="extra-profiles-list" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Add / Repeat Extra Milk Entry Modal -->
+  <div id="modal-extra-entry" class="fixed inset-0 z-[75] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[82dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="ee-title" class="text-base font-black">एक्स्ट्रा दूध जोड़ें</h3>
+        <button type="button" onclick="dkCloseModal('modal-extra-entry')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <form onsubmit="dkSaveExtraEntry(event)" class="space-y-3">
+        <input type="text" id="ee-name" list="extra-name-datalist" required placeholder="जिसने दूध लिया उसका नाम *" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+        <datalist id="extra-name-datalist"></datalist>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold mb-1 text-amber-300">दूध (kg) *</label>
+            <input type="number" step="0.25" min="0.25" id="ee-kg" required placeholder="जैसे 1" class="dk-input w-full px-3 py-2 rounded-xl text-sm font-black" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1 text-amber-300">दर (₹/kg) *</label>
+            <input type="number" step="0.5" min="1" id="ee-rate" required value="65" class="dk-input w-full px-3 py-2 rounded-xl text-sm font-black" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold mb-1 opacity-85">तारीख</label>
+            <input type="date" id="ee-date" required class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1 opacity-85">स्थिति</label>
+            <select id="ee-status" class="dk-input w-full px-3 py-2 rounded-xl text-xs font-black">
+              <option value="paid">✅ पेड (Done)</option>
+              <option value="due">⏳ बकाया (Due)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 text-amber-950 text-sm font-black">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Extra Profile Detail Modal -->
+  <div id="modal-extra-profile" class="fixed inset-0 z-[75] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[82dvh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-amber-600/25 pb-2.5">
+        <div>
+          <h3 id="ep-name" class="text-lg font-black">प्रोफ़ाइल</h3>
+          <p id="ep-stats" class="text-xs opacity-80"></p>
+        </div>
+        <button type="button" onclick="dkCloseModal('modal-extra-profile')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="ep-add-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-black">+ आज/अगले दिन का दूध जोड़ें</button>
+        <button type="button" id="ep-clear-due-btn" class="px-3 py-2.5 rounded-xl bg-amber-500 text-amber-950 text-xs font-black">सब पेड करें</button>
+      </div>
+      <div id="ep-entries" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
+  <div id="modal-cust" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[82dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="mc-title" class="text-base font-black">नया ग्राहक जोड़ें</h3>
+        <button type="button" onclick="dkCloseModal('modal-cust')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <form onsubmit="dkSaveCustomer(event)" class="space-y-3">
+        <input type="hidden" id="nc-id" />
+        <input type="text" id="nc-name" required placeholder="ग्राहक का नाम *" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="tel" id="nc-phone" placeholder="10-अंक मोबाइल" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+          <select id="nc-type" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold">
+            <option value="Buffalo">🐃 भैंस</option>
+            <option value="Cow">🐄 गाय</option>
+            <option value="Other">🥛 अन्य</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold mb-1 text-amber-300">इस ग्राहक का रेट (₹/kg) *</label>
+            <input type="number" step="0.5" min="1" id="nc-rate" required placeholder="जैसे 63" class="dk-input w-full px-3 py-2 rounded-xl text-sm font-black" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1 text-amber-300">रेट कब से लागू (Effective)</label>
+            <input type="date" id="nc-rate-date" required class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="nc-address" placeholder="पता / गली" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+          <input type="number" step="0.25" min="0" id="nc-default-kg" placeholder="डिफ़ॉल्ट kg (जैसे 1.5)" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold mb-1 opacity-85">स्टार्टिंग डेट</label>
+            <input type="date" id="nc-start-date" required class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1 opacity-85">महीना पूरा होने की तारीख</label>
+            <input type="date" id="nc-end-date" class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+          </div>
+        </div>
+        <div id="nc-rate-history" class="rounded-xl bg-black/25 border border-amber-600/25 p-2.5 text-[11px] space-y-1 hidden"></div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-700 text-amber-50 text-sm font-black">ग्राहक व रेट सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-profile" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-lg rounded-3xl p-5 space-y-3 max-h-[82dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-amber-600/25 pb-2.5">
+        <div>
+          <span id="p-house" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-700 text-amber-50 text-[11px] font-black mb-1">घर #1</span>
+          <h3 id="p-name" class="text-xl font-black">ग्राहक</h3>
+          <p id="p-meta" class="text-xs opacity-80"></p>
+        </div>
+        <button type="button" onclick="dkCloseModal('modal-profile')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <div id="p-details" class="rounded-2xl bg-amber-500/10 border border-amber-600/25 p-3 text-xs space-y-1"></div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">मासिक दूध</span><b id="p-kg" class="text-base font-black">0.0 kg</b></div>
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">मासिक बिल</span><b id="p-bill" class="text-base font-black">₹0</b></div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-600/25"><span class="block text-[10px] opacity-75">जमा</span><b id="p-paid" class="text-base font-black text-emerald-400">₹0</b></div>
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-600/25"><span class="block text-[10px] opacity-75">बकाया</span><b id="p-due" class="text-base font-black text-rose-400">₹0</b></div>
+      </div>
+      <div id="p-rate-hist" class="space-y-1"></div>
+      <div id="p-payments" class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <div id="modal-payment" class="fixed inset-0 z-[70] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-sm rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="pay-title" class="text-base font-black">भुगतान दर्ज करें</h3>
+        <button type="button" onclick="dkCloseModal('modal-payment')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <form onsubmit="dkSavePayment(event)" class="space-y-3">
+        <input type="hidden" id="pay-cid" />
+        <input type="hidden" id="pay-id" />
+        <input type="number" id="pay-amt" min="1" required placeholder="राशि (₹)" class="dk-input w-full px-3.5 py-2.5 rounded-xl text-sm font-black" />
+        <input type="date" id="pay-date" required class="dk-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 text-white text-sm font-black">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-bill" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 py-8">
+    <div class="dk-card w-full max-w-lg rounded-3xl overflow-hidden max-h-[84dvh] flex flex-col">
+      <div class="p-3.5 border-b border-amber-600/25 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black">🧾 बिल (1080px Table + Bottom QR)</h3>
+          <p class="text-[11px] opacity-75">DD-MM-YYYY • ग्राहक के रेट-स्लैब के हिसाब से जोड़</p>
+        </div>
+        <button type="button" onclick="dkCloseModal('modal-bill')" class="px-2.5 py-1 rounded-lg dk-input text-xs font-black">✕</button>
+      </div>
+      <div id="bill-note" class="hidden mx-3.5 mt-2.5 rounded-xl bg-amber-950/90 border border-amber-400/50 px-3 py-2 text-[11px] font-bold text-amber-100"></div>
+      <div class="p-3.5 overflow-y-auto flex-1 bg-black/25">
+        <img id="bill-img" alt="Bill" class="w-full rounded-xl border border-amber-500/40 bg-[#FFFDF8]" />
+      </div>
+      <div class="p-3 border-t border-amber-600/25 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="dkDownloadBillPng()" class="py-3 rounded-xl bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-black">📥 डाउनलोड इमेज</button>
+        <button type="button" onclick="dkOpenWhatsApp()" class="py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black">💬 WhatsApp चैट</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="dk-bottom-dock" aria-label="Bottom Navigation">
+    <div class="dk-bottom-grid">
+      <button type="button" data-tab="today" onclick="dkSwitchTab('today')" class="dk-tab flex flex-col items-center justify-center text-[11px] font-black text-emerald-400"><span>🏠</span><span>आज</span></button>
+      <button type="button" data-tab="customers" onclick="dkSwitchTab('customers')" class="dk-tab flex flex-col items-center justify-center text-[11px] font-bold text-amber-200/75"><span>👥</span><span>ग्राहक</span></button>
+      <button type="button" data-tab="khata" onclick="dkSwitchTab('khata')" class="dk-tab flex flex-col items-center justify-center text-[11px] font-bold text-amber-200/75"><span>📒</span><span>खाता</span></button>
+      <button type="button" data-tab="income" onclick="dkSwitchTab('income')" class="dk-tab flex flex-col items-center justify-center text-[11px] font-bold text-amber-200/75"><span>💰</span><span>आय</span></button>
+      <button type="button" data-tab="rate" onclick="dkSwitchTab('rate')" class="dk-tab flex flex-col items-center justify-center text-[11px] font-bold text-amber-200/75"><span>⚙️</span><span>सेटिंग्स</span></button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+      const STATE_KEY = 'dudhkhata_v25_state';
+      const QR_KEY = 'dudhkhata_v25_qr';
+      const LOGO_KEY = 'dudhkhata_v25_logo';
+      const SPLASH_MS = 1900;
+      const MONTHS = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+      let state = null, activeTab = 'today', shift = 'morning', houseIdx = 0;
+      let khataMonth = '', incomeMonth = '', billUrl = '', billName = 'Bill.png', billPhone = '', billMsg = '';
+      let splashTimer = null, splashFallback = null, activeExtraProfileName = '';
+      const navStack = []; let inPop = false;
+
+      window.dkSkipSplash = () => {
+        clearTimeout(splashTimer); clearTimeout(splashFallback);
+        const sp = document.getElementById('dk-splash'); if (!sp) return;
+        sp.classList.add('fade');
+        setTimeout(() => sp.classList.add('gone'), 420);
+      };
+
+      function pushNav(item) { if (inPop) return; navStack.push(item); try { history.pushState({ dk: navStack.length }, '', location.href); } catch (_) {} }
+      function popNavSilent(pred) { for (let i = navStack.length - 1; i >= 0; i--) if (pred(navStack[i])) { navStack.splice(i, 1); break; } }
+      window.addEventListener('popstate', () => {
+        const top = navStack.pop(); if (!top) return; inPop = true;
+        try { if (top.type === 'modal' && top.close) top.close(); else if (top.type === 'tab' && top.prev) applyTab(top.prev); } finally { inPop = false; }
+      });
+
+      function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+      function monthEndISO(iso) {
+        const p = String(iso || todayISO()).split('-');
+        const y = +p[0], m = +p[1] || 1;
+        const last = new Date(y, m, 0).getDate();
+        return `${y}-${String(m).padStart(2,'0')}-${String(last).padStart(2,'0')}`;
+      }
+      function shiftISO(iso, delta) { const p = String(iso || todayISO()).split('-'); const d = new Date(+p[0], (+p[1]||1)-1, (+p[2]||1)+delta); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+      function monthISO() { return todayISO().slice(0, 7); }
+      function fmtDDMMYYYY(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : (iso || ''); }
+      function fmtMonth(ym) { const p = String(ym || monthISO()).split('-'); return `${MONTHS[(+p[1]||1)-1]} ${p[0]}`; }
+      function inr(n) { return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN'); }
+      function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+      function normPhone(raw) { let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('91') && d.length === 12) return d; if (d.startsWith('0') && d.length === 11) return '91'+d.slice(1); if (d.length === 10) return '91'+d; return d; }
+      function toast(msg) { const el = document.getElementById('dk-toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window.__dkToast); window.__dkToast = setTimeout(() => el.classList.add('hidden'), 2600); }
+      function milkLabel(type) { return type === 'Cow' ? 'गाय' : type === 'Other' ? 'अन्य' : 'भैंस'; }
+      function normType(type) { return type === 'Cow' ? 'Cow' : type === 'Other' ? 'Other' : 'Buffalo'; }
+
+      function normalizeCustHistory(c) {
+        const fallbackRate = Number(c.rate || 65);
+        const fallbackDate = c.startDate || `${monthISO()}-01`;
+        const list = Array.isArray(c.rateHistory) ? c.rateHistory.slice() : [];
+        const clean = list
+          .filter(h => h && h.effectiveDate && Number(h.rate) > 0)
+          .map(h => ({ effectiveDate: String(h.effectiveDate), rate: Number(h.rate) }));
+        if (!clean.length) clean.push({ effectiveDate: fallbackDate, rate: fallbackRate });
+        clean.sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate));
+        return clean;
+      }
+
+      function getCustomerRateOnDate(c, dateISO) {
+        const hist = normalizeCustHistory(c);
+        let chosen = hist[0];
+        for (let i = 0; i < hist.length; i++) {
+          if (hist[i].effectiveDate <= dateISO) chosen = hist[i];
+          else break;
+        }
+        return Number((chosen && chosen.rate) || c.rate || 65);
+      }
+
+      function seedState() {
+        const m = monthISO(), start = `${m}-01`, end = monthEndISO(start);
+        return {
+          theme: 'dark',
+          vendor: { shopName: 'श्री श्याम गाय-भैंस डेयरी', ownerName: 'रमेश यादव', phone: '9829012345', address: 'मंदिर गली, मुख्य बाज़ार, किशनगढ़ (राज.)', upiId: 'shree-dairy@upi' },
+          customers: [
+            { id: 'c1', name: 'रमेश जी', phone: '9829000101', type: 'Buffalo', rate: 63, address: 'मंदिर गली, 12', defaultKg: 2, startDate: start, endDate: end, rateHistory: [{ effectiveDate: start, rate: 63 }] },
+            { id: 'c2', name: 'करण मीणा', phone: '9829000102', type: 'Cow', rate: 60, address: 'स्टेशन रोड', defaultKg: 1.5, startDate: start, endDate: end, rateHistory: [{ effectiveDate: start, rate: 60 }] },
+            { id: 'c3', name: 'शर्मा जी', phone: '9829000103', type: 'Other', rate: 58, address: 'मुख्य बाज़ार', defaultKg: 1, startDate: start, endDate: end, rateHistory: [{ effectiveDate: start, rate: 58 }] }
+          ],
+          entries: [{ customerId: 'c1', date: `${m}-01`, shift: 'morning', kg: 2, rate: 63, amount: 126 }],
+          payments: [{ id: 'p1', customerId: 'c1', date: `${m}-02`, amount: 100 }],
+          extras: []
+        };
+      }
+
+      function dedupe(list) {
+        const map = new Map();
+        (Array.isArray(list) ? list : []).forEach(e => {
+          if (!e || !e.customerId || !e.date || !e.shift) return;
+          map.set(`${e.customerId}__${e.date}__${e.shift}`, {
+            customerId: e.customerId, date: e.date, shift: e.shift,
+            kg: Math.max(0, Number(e.kg || 0)), rate: Number(e.rate || 0), amount: Math.round(Number(e.amount || 0))
+          });
+        });
+        return Array.from(map.values());
+      }
+
+      function recalculateEntriesFromCustomerHistory() {
+        const custMap = new Map(state.customers.map(c => [c.id, c]));
+        state.entries = dedupe(state.entries).map(e => {
+          const c = custMap.get(e.customerId);
+          const rate = c ? getCustomerRateOnDate(c, e.date) : Number(e.rate || 65);
+          return { ...e, rate, amount: Math.round(Number(e.kg || 0) * rate) };
+        });
+      }
+
+      function normalizeState(p) {
+        const base = seedState();
+        const customers = (Array.isArray(p && p.customers) && p.customers.length ? p.customers : base.customers).map(c => {
+          const startDate = c.startDate || `${monthISO()}-01`;
+          const endDate = c.endDate || monthEndISO(startDate);
+          const rateHistory = normalizeCustHistory(c);
+          const latestRate = rateHistory[rateHistory.length - 1].rate;
+          return { ...c, type: normType(c.type), rate: latestRate, startDate, endDate, rateHistory };
+        });
+        const extras = (Array.isArray(p && p.extras) ? p.extras : []).filter(x => x && x.name).map(x => {
+          const kg = Math.max(0, Number(x.kg || 0));
+          const rate = Math.max(1, Number(x.rate || 65));
+          return {
+            id: x.id || ('ex_' + Math.random().toString(36).slice(2, 8)),
+            name: String(x.name).trim(),
+            date: x.date || todayISO(),
+            kg,
+            rate,
+            amount: Math.round(kg * rate),
+            status: x.status === 'due' ? 'due' : 'paid'
+          };
+        });
+        return {
+          theme: p && p.theme === 'light' ? 'light' : 'dark',
+          vendor: { ...base.vendor, ...((p && p.vendor) || {}) },
+          customers,
+          entries: dedupe(p && p.entries),
+          payments: Array.isArray(p && p.payments) ? p.payments : [],
+          extras
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) { const s = seedState(); localStorage.setItem(STATE_KEY, JSON.stringify(s)); return s; }
+          return normalizeState(JSON.parse(raw));
+        } catch (_) { return seedState(); }
+      }
+      function saveState() { recalculateEntriesFromCustomerHistory(); try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {} updateHeader(); }
+      function updateHeader() {
+        document.getElementById('hdr-shop').textContent = state.vendor.shopName;
+        document.getElementById('hdr-meta').textContent = `DudhKhata • ${state.customers.length} घर`;
+        const logo = localStorage.getItem(LOGO_KEY);
+        const hImg = document.getElementById('hdr-logo'), hEmo = document.getElementById('hdr-emoji');
+        const sImg = document.getElementById('splash-logo'), sFb = document.getElementById('splash-fallback');
+        if (logo) {
+          hImg.src = logo; hImg.classList.remove('hidden'); hEmo.classList.add('hidden');
+          sImg.src = logo; sImg.classList.remove('hidden'); sFb.classList.add('hidden');
+        } else {
+          hImg.removeAttribute('src'); hImg.classList.add('hidden'); hEmo.classList.remove('hidden');
+          sImg.removeAttribute('src'); sImg.classList.add('hidden'); sFb.classList.remove('hidden');
+        }
+      }
+      function applyTheme() {
+        const l = state.theme === 'light';
+        document.body.classList.toggle('dk-light', l);
+        document.body.classList.toggle('dk-dark', !l);
+        const lbl = document.getElementById('theme-label');
+        if (lbl) lbl.textContent = l ? '🌙 Dark करें' : '☀️ Light करें';
+      }
+      window.dkToggleTheme = () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; saveState(); applyTheme(); };
+      function openModal(id, closeFn) { const el = document.getElementById(id); if (!el) return; el.classList.remove('hidden'); pushNav({ type: 'modal', id, close: closeFn }); }
+      window.dkCloseModal = id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); popNavSilent(x => x.type === 'modal' && x.id === id); };
+      function applyTab(tab) {
+        const ids = { today: 'view-today', customers: 'view-customers', khata: 'view-khata', income: 'view-income', rate: 'view-rate' };
+        activeTab = ids[tab] ? tab : 'today';
+        document.querySelectorAll('.dk-view').forEach(v => v.classList.toggle('hidden', v.id !== ids[activeTab]));
+        document.querySelectorAll('.dk-tab').forEach(b => { const on = b.dataset.tab === activeTab; b.classList.toggle('text-emerald-400', on); b.classList.toggle('font-black', on); b.classList.toggle('text-amber-200/75', !on); });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (activeTab === 'today') renderToday();
+        if (activeTab === 'customers') renderCustomers();
+        if (activeTab === 'khata') renderKhata();
+        if (activeTab === 'income') renderIncome();
+        if (activeTab === 'rate') { fillSettings(); renderLogo(); renderQr(); applyTheme(); }
+      }
+      window.dkSwitchTab = tab => { if (tab === activeTab) { applyTab(tab); return; } const prev = activeTab; applyTab(tab); pushNav({ type: 'tab', prev }); };
+
+      /* Extra / Walk-in Profiles */
+      function groupExtraProfiles() {
+        const map = new Map();
+        (state.extras || []).forEach(e => {
+          const key = e.name.toLowerCase();
+          if (!map.has(key)) map.set(key, { name: e.name, kg: 0, total: 0, paid: 0, due: 0, lastDate: e.date, lastRate: e.rate, entries: [] });
+          const p = map.get(key);
+          p.kg += e.kg;
+          p.total += e.amount;
+          if (e.status === 'due') p.due += e.amount; else p.paid += e.amount;
+          if (e.date >= p.lastDate) { p.lastDate = e.date; p.lastRate = e.rate; }
+          p.entries.push(e);
+        });
+        return Array.from(map.values()).sort((a, b) => (b.due - a.due) || b.lastDate.localeCompare(a.lastDate));
+      }
+
+      window.dkOpenExtraModal = () => {
+        renderExtraModal();
+        openModal('modal-extra', () => dkCloseModal('modal-extra'));
+      };
+
+      function renderExtraModal() {
+        const profiles = groupExtraProfiles();
+        const tKg = profiles.reduce((s, p) => s + p.kg, 0);
+        const tPaid = profiles.reduce((s, p) => s + p.paid, 0);
+        const tDue = profiles.reduce((s, p) => s + p.due, 0);
+        document.getElementById('extra-summary').innerHTML = `
+          <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-600/25"><span class="block text-[10px] opacity-75">कुल दूध</span><b>${tKg.toFixed(1)} kg</b></div>
+          <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-600/25"><span class="block text-[10px] opacity-75">पेड</span><b class="text-emerald-400">${inr(tPaid)}</b></div>
+          <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-600/25"><span class="block text-[10px] opacity-75">बकाया</span><b class="text-rose-400">${inr(tDue)}</b></div>
+        `;
+        const dl = document.getElementById('extra-name-datalist');
+        dl.innerHTML = profiles.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+        const box = document.getElementById('extra-profiles-list');
+        if (!profiles.length) {
+          box.innerHTML = '<div class="p-5 rounded-2xl bg-black/25 text-center text-xs opacity-80">अभी कोई एक्स्ट्रा प्रोफ़ाइल नहीं है। ऊपर <b>+ जोड़ें</b> से नाम व दूध डालें।</div>';
+          return;
+        }
+        box.innerHTML = profiles.map(p => `
+          <button type="button" onclick="dkOpenExtraProfile('${esc(p.name).replace(/'/g, '&#39;')}')" class="w-full text-left p-3.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-600/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-black truncate">👤 ${esc(p.name)}</div>
+              <div class="text-[11px] opacity-80">${p.entries.length} बार • ${p.kg.toFixed(1)} kg • अंतिम ${fmtDDMMYYYY(p.lastDate)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              ${p.due > 0 ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-700 text-white text-[11px] font-black">बकाया ${inr(p.due)}</span>` : `<span class="inline-block px-2 py-0.5 rounded-lg bg-emerald-700 text-white text-[11px] font-black">पेड ${inr(p.paid)}</span>`}
+            </div>
+          </button>
+        `).join('');
+      }
+
+      window.dkOpenExtraEntryModal = presetName => {
+        const profiles = groupExtraProfiles();
+        const existing = presetName ? profiles.find(p => p.name.toLowerCase() === presetName.toLowerCase()) : null;
+        document.getElementById('ee-title').textContent = existing ? `दोबारा दूध जोड़ें: ${existing.name}` : 'एक्स्ट्रा दूध जोड़ें';
+        document.getElementById('ee-name').value = existing ? existing.name : '';
+        document.getElementById('ee-kg').value = '1';
+        document.getElementById('ee-rate').value = existing ? existing.lastRate : 65;
+        document.getElementById('ee-date').value = todayISO();
+        document.getElementById('ee-status').value = 'due';
+        openModal('modal-extra-entry', () => dkCloseModal('modal-extra-entry'));
+      };
+
+      window.dkSaveExtraEntry = e => {
+        e.preventDefault();
+        const name = document.getElementById('ee-name').value.trim();
+        const kg = Math.max(0.1, Number(document.getElementById('ee-kg').value || 0));
+        const rate = Math.max(1, Number(document.getElementById('ee-rate').value || 65));
+        const date = document.getElementById('ee-date').value || todayISO();
+        const status = document.getElementById('ee-status').value === 'paid' ? 'paid' : 'due';
+        if (!name || !kg) return;
+        state.extras.unshift({ id: 'ex_' + Date.now(), name, date, kg, rate, amount: Math.round(kg * rate), status });
+        saveState();
+        dkCloseModal('modal-extra-entry');
+        renderExtraModal();
+        if (activeExtraProfileName && activeExtraProfileName.toLowerCase() === name.toLowerCase()) renderExtraProfile(name);
+        renderIncome();
+        toast(`${name}: ${kg} kg (${status === 'paid' ? 'पेड' : 'बकाया'}) ✅`);
+      };
+
+      window.dkOpenExtraProfile = name => {
+        activeExtraProfileName = name;
+        renderExtraProfile(name);
+        openModal('modal-extra-profile', () => dkCloseModal('modal-extra-profile'));
+      };
+
+      function renderExtraProfile(name) {
+        const p = groupExtraProfiles().find(x => x.name.toLowerCase() === name.toLowerCase());
+        if (!p) { dkCloseModal('modal-extra-profile'); return; }
+        document.getElementById('ep-name').textContent = `👤 ${p.name}`;
+        document.getElementById('ep-stats').textContent = `कुल ${p.kg.toFixed(1)} kg • पेड ${inr(p.paid)} • बकाया ${inr(p.due)}`;
+        document.getElementById('ep-add-btn').onclick = () => dkOpenExtraEntryModal(p.name);
+        const clearBtn = document.getElementById('ep-clear-due-btn');
+        clearBtn.disabled = p.due <= 0;
+        clearBtn.classList.toggle('opacity-40', p.due <= 0);
+        clearBtn.onclick = () => {
+          state.extras.forEach(x => { if (x.name.toLowerCase() === p.name.toLowerCase()) x.status = 'paid'; });
+          saveState(); renderExtraProfile(p.name); renderExtraModal(); renderIncome(); toast(`${p.name} का हिसाब पेड ✅`);
+        };
+        const list = p.entries.slice().sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('ep-entries').innerHTML = list.map(x => `
+          <div class="p-3 rounded-xl bg-black/25 border border-amber-600/20 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-black">${fmtDDMMYYYY(x.date)} • ${x.kg} kg @ ₹${x.rate} = ${inr(x.amount)}</div>
+              <div class="text-[11px] ${x.status === 'due' ? 'text-rose-400 font-black' : 'text-emerald-400 font-black'}">${x.status === 'due' ? '⏳ बकाया (Due)' : '✅ पेड (Done)'}</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="dkToggleExtraStatus('${x.id}')" class="px-2.5 py-1.5 rounded-lg ${x.status === 'due' ? 'bg-emerald-700 text-white' : 'dk-input'} font-black">${x.status === 'due' ? 'डन' : 'बकाया'}</button>
+              <button type="button" onclick="dkDeleteExtra('${x.id}')" class="px-2 py-1.5 rounded-lg bg-rose-700 text-white font-black">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.dkToggleExtraStatus = id => {
+        const item = state.extras.find(x => x.id === id); if (!item) return;
+        item.status = item.status === 'due' ? 'paid' : 'due';
+        saveState(); renderExtraProfile(item.name); renderExtraModal(); renderIncome();
+      };
+      window.dkDeleteExtra = id => {
+        const item = state.extras.find(x => x.id === id); if (!item) return;
+        const name = item.name;
+        state.extras = state.extras.filter(x => x.id !== id);
+        saveState(); renderExtraProfile(name); renderExtraModal(); renderIncome(); toast('एंट्री हटाई गई');
+      };
+
+      function getRate(c, dateISO) { return getCustomerRateOnDate(c, dateISO || document.getElementById('route-date').value || todayISO()); }
+      function findEntry(cid, d, sh) { return state.entries.find(e => e.customerId === cid && e.date === d && e.shift === sh); }
+      window.dkShiftRouteDate = delta => { const inp = document.getElementById('route-date'); inp.value = shiftISO(inp.value || todayISO(), delta); window.dkOnRouteChange(); };
+      window.dkSetShift = sh => { shift = sh; document.getElementById('shift-morning').className = sh === 'morning' ? 'py-2 rounded-lg text-xs font-black bg-amber-300 text-amber-950' : 'py-2 rounded-lg text-xs font-black text-amber-100'; document.getElementById('shift-evening').className = sh === 'evening' ? 'py-2 rounded-lg text-xs font-black bg-amber-300 text-amber-950' : 'py-2 rounded-lg text-xs font-black text-amber-100'; window.dkOnRouteChange(); };
+      window.dkOnRouteChange = () => { const d = document.getElementById('route-date').value || todayISO(); const idx = state.customers.findIndex(c => !findEntry(c.id, d, shift)); houseIdx = idx === -1 ? 0 : idx; renderToday(); };
+      window.dkStepHouse = delta => { if (!state.customers.length) return; houseIdx = (houseIdx + delta + state.customers.length) % state.customers.length; renderToday(true); };
+      window.dkAutoSave = (cid, kg) => {
+        const d = document.getElementById('route-date').value || todayISO(), c = state.customers.find(x => x.id === cid); if (!c) return;
+        const val = Math.max(0, Number(kg) || 0), rate = getRate(c, d);
+        state.entries = dedupe([...state.entries, { customerId: cid, date: d, shift, kg: val, rate, amount: Math.round(val * rate) }]);
+        saveState(); toast(val === 0 ? `${c.name}: घर बंद ✅` : `${c.name}: ${val} kg @ ₹${rate} ✅`);
+        const next = state.customers.findIndex(x => !findEntry(x.id, d, shift)); houseIdx = next === -1 ? 0 : next; renderToday();
+      };
+      window.dkSaveCustom = cid => { const inp = document.getElementById('custom-kg'); const v = inp ? parseFloat(inp.value) : NaN; if (isNaN(v) || v < 0) { toast('सही kg डालें'); return; } window.dkAutoSave(cid, v); };
+      window.dkUndo = cid => { const d = document.getElementById('route-date').value || todayISO(); state.entries = state.entries.filter(e => !(e.customerId === cid && e.date === d && e.shift === shift)); saveState(); window.dkOnRouteChange(); };
+      window.dkJumpHouse = idx => { houseIdx = idx; renderToday(true); };
+
+      function renderToday(forceCard) {
+        const d = document.getElementById('route-date').value || todayISO(), activeBox = document.getElementById('route-active'), compBox = document.getElementById('route-completed'), list = state.customers;
+        const done = list.map((c, idx) => ({ c, e: findEntry(c.id, d, shift), idx })).filter(x => x.e);
+        if (!list.length) { activeBox.innerHTML = '<div class="dk-card rounded-2xl p-5 text-center text-sm font-bold">पहले ग्राहक जोड़ें।</div>'; compBox.innerHTML = ''; return; }
+        if (done.length === list.length && !forceCard) {
+          activeBox.innerHTML = `<div class="rounded-3xl bg-gradient-to-br from-emerald-800 to-amber-900 text-amber-50 p-6 text-center space-y-3 shadow-xl"><p class="text-3xl">🎉🥛</p><h2 class="text-xl font-black">आज का फेरा पूरा!</h2><button type="button" onclick="dkJumpHouse(0)" class="px-4 py-2 rounded-xl bg-amber-300 text-amber-950 text-xs font-black">↺ घर #1 देखें</button></div>`;
+        } else {
+          if (houseIdx >= list.length) houseIdx = 0;
+          const c = list[houseIdx], cur = findEntry(c.id, d, shift), rate = getRate(c, d), defKg = Number(c.defaultKg || 0);
+          activeBox.innerHTML = `
+            <div class="dk-card rounded-3xl p-5 space-y-4 border-2 border-amber-500/45 max-w-xl mx-auto">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="dkStepHouse(-1)" class="px-3 py-1.5 rounded-xl dk-input text-xs font-black">◀ पिछला घर</button>
+                <span class="text-xs font-black text-amber-300">घर #${houseIdx + 1} / ${list.length}</span>
+                <button type="button" onclick="dkStepHouse(1)" class="px-3 py-1.5 rounded-xl dk-input text-xs font-black">अगला घर ▶</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-700 text-amber-50 text-xs font-black">घर #${houseIdx + 1}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-800 text-amber-50 text-xs font-black">${milkLabel(c.type)} • ₹${rate}/kg</span>
+                ${defKg > 0 ? `<button type="button" onclick="dkAutoSave('${c.id}',${defKg})" class="px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black">डिफ़ॉल्ट ${defKg} kg</button>` : ''}
+                ${cur ? `<span class="px-2.5 py-0.5 rounded-full bg-white/90 text-amber-950 text-[10px] font-black">✓ ${cur.kg === 0 ? 'घर बंद' : cur.kg + ' kg'}</span>` : ''}
+              </div>
+              <div><h2 class="text-3xl font-black">${esc(c.name)}</h2><p class="text-xs opacity-80 mt-0.5">📍 ${esc(c.address || '-')} • 📞 ${esc(c.phone || '-')}</p></div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="dkAutoSave('${c.id}',0)" class="py-3.5 rounded-2xl bg-rose-700 text-white font-black text-sm">0 kg<span class="block text-[10px]">घर बंद</span></button>
+                <button type="button" onclick="dkAutoSave('${c.id}',0.5)" class="py-3.5 rounded-2xl bg-amber-600 text-amber-50 font-black text-base">0.5 kg</button>
+                <button type="button" onclick="dkAutoSave('${c.id}',1)" class="py-3.5 rounded-2xl bg-emerald-700 text-white font-black text-base">1 kg</button>
+                <button type="button" onclick="dkAutoSave('${c.id}',1.5)" class="py-3.5 rounded-2xl bg-emerald-700 text-white font-black text-base">1.5 kg</button>
+                <button type="button" onclick="dkAutoSave('${c.id}',2)" class="py-3.5 rounded-2xl bg-amber-700 text-amber-50 font-black text-base">2 kg</button>
+                <button type="button" onclick="dkAutoSave('${c.id}',3)" class="py-3.5 rounded-2xl bg-amber-800 text-amber-50 font-black text-base">3 kg</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="custom-kg" type="number" step="0.25" min="0" placeholder="कस्टम kg (जैसे 2.5)" class="dk-input flex-1 px-3 py-2.5 rounded-xl text-sm font-bold" />
+                <button type="button" onclick="dkSaveCustom('${c.id}')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-amber-950 text-xs font-black whitespace-nowrap shrink-0">✓ सेव</button>
+              </div>
+            </div>`;
+        }
+        compBox.innerHTML = done.length ? `<div class="dk-card rounded-2xl p-4 space-y-2 max-w-xl mx-auto"><h3 class="text-xs font-black text-emerald-400">✅ आज पूरे हुए घर (${done.length}/${list.length})</h3>${done.map(({ c, e, idx }) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/10"><div><p class="text-xs font-black">घर #${idx + 1} • ${esc(c.name)}</p><p class="text-[11px] opacity-85">${e.kg === 0 ? 'घर बंद' : `${e.kg} kg @ ₹${e.rate} (${inr(e.amount)})`}</p></div><div class="flex gap-1.5"><button type="button" onclick="dkJumpHouse(${idx})" class="px-2.5 py-1 rounded-lg dk-input text-[11px] font-bold">बदलें</button><button type="button" onclick="dkUndo('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-700/35 text-rose-200 text-[11px] font-bold">Undo</button></div></div>`).join('')}</div>` : '';
+      }
+
+      window.dkMoveCustomer = (cid, delta) => {
+        const idx = state.customers.findIndex(c => c.id === cid); if (idx === -1) return;
+        const target = idx + delta; if (target < 0 || target >= state.customers.length) return;
+        const copy = state.customers.slice(); const [item] = copy.splice(idx, 1); copy.splice(target, 0, item);
+        state.customers = copy; saveState(); renderCustomers(); renderToday(); toast(`${item.name}: घर #${target + 1} ✅`);
+      };
+
+      window.dkOpenCustomerModal = cid => {
+        const c = cid ? state.customers.find(x => x.id === cid) : null;
+        const today = todayISO();
+        document.getElementById('mc-title').textContent = c ? `ग्राहक बदलें: ${c.name}` : 'नया ग्राहक जोड़ें';
+        document.getElementById('nc-id').value = c ? c.id : '';
+        document.getElementById('nc-name').value = c ? c.name : '';
+        document.getElementById('nc-phone').value = c ? (c.phone || '') : '';
+        document.getElementById('nc-type').value = c ? normType(c.type) : 'Buffalo';
+        document.getElementById('nc-rate').value = c ? getRate(c, today) : 65;
+        document.getElementById('nc-rate-date').value = today;
+        document.getElementById('nc-address').value = c ? (c.address || '') : '';
+        document.getElementById('nc-default-kg').value = c && c.defaultKg ? c.defaultKg : '';
+        document.getElementById('nc-start-date').value = c ? (c.startDate || today) : today;
+        document.getElementById('nc-end-date').value = c ? (c.endDate || monthEndISO(c.startDate || today)) : monthEndISO(today);
+        const histBox = document.getElementById('nc-rate-history');
+        if (c) {
+          const hist = normalizeCustHistory(c);
+          histBox.innerHTML = `<div class="font-black text-amber-300">रेट इतिहास:</div>` + hist.map(h => `<div>• ${fmtDDMMYYYY(h.effectiveDate)} से <b>₹${h.rate}/kg</b></div>`).join('');
+          histBox.classList.remove('hidden');
+        } else {
+          histBox.classList.add('hidden');
+        }
+        openModal('modal-cust', () => dkCloseModal('modal-cust'));
+      };
+
+      window.dkSaveCustomer = e => {
+        e.preventDefault();
+        const id = document.getElementById('nc-id').value, name = document.getElementById('nc-name').value.trim(); if (!name) return;
+        const phone = document.getElementById('nc-phone').value.trim(), type = normType(document.getElementById('nc-type').value);
+        const rate = Math.max(1, Number(document.getElementById('nc-rate').value || 65));
+        const rateDate = document.getElementById('nc-rate-date').value || todayISO();
+        const address = document.getElementById('nc-address').value.trim(), defaultKg = Math.max(0, Number(document.getElementById('nc-default-kg').value || 0));
+        const startDate = document.getElementById('nc-start-date').value || todayISO();
+        const endDate = document.getElementById('nc-end-date').value || monthEndISO(startDate);
+
+        if (id) {
+          const c = state.customers.find(x => x.id === id);
+          if (c) {
+            const hist = normalizeCustHistory(c);
+            const existingIdx = hist.findIndex(h => h.effectiveDate === rateDate);
+            if (existingIdx >= 0) hist[existingIdx].rate = rate;
+            else hist.push({ effectiveDate: rateDate, rate });
+            hist.sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate));
+            Object.assign(c, { name, phone, type, address, defaultKg, startDate, endDate, rateHistory: hist, rate: hist[hist.length - 1].rate });
+          }
+        } else {
+          const eff = rateDate < startDate ? rateDate : startDate;
+          state.customers.push({
+            id: 'c_' + Date.now(), name, phone, type, rate, address, defaultKg, startDate, endDate,
+            rateHistory: [{ effectiveDate: eff, rate }]
+          });
+        }
+        saveState(); dkCloseModal('modal-cust'); renderCustomers(); renderToday(); renderKhata(); renderIncome();
+        toast(`${name}: ₹${rate}/kg (${fmtDDMMYYYY(rateDate)} से) ✅`);
+      };
+
+      window.dkDeleteCustomer = cid => {
+        if (!confirm('इस ग्राहक और इसके रिकॉर्ड हटाएँ?')) return;
+        state.customers = state.customers.filter(c => c.id !== cid);
+        state.entries = state.entries.filter(e => e.customerId !== cid);
+        state.payments = state.payments.filter(p => p.customerId !== cid);
+        saveState(); renderCustomers(); renderToday(); renderKhata(); renderIncome(); toast('ग्राहक हटाया गया');
+      };
+
+      window.dkOpenProfile = cid => {
+        const idx = state.customers.findIndex(x => x.id === cid); if (idx === -1) return;
+        const c = state.customers[idx];
+        const m = khataMonth || monthISO(), ents = dedupe(state.entries.filter(e => e.customerId === cid && e.date.startsWith(m)));
+        const pays = state.payments.filter(p => p.customerId === cid && p.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
+        const kg = ents.reduce((s, e) => s + e.kg, 0), bill = ents.reduce((s, e) => s + e.amount, 0), paid = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
+        const hist = normalizeCustHistory(c);
+        document.getElementById('p-house').textContent = `घर #${idx + 1} (प्राथमिकता ${idx + 1})`;
+        document.getElementById('p-name').textContent = c.name;
+        document.getElementById('p-meta').textContent = `${milkLabel(c.type)} दूध • वर्तमान दर ₹${getRate(c)}/kg`;
+        document.getElementById('p-details').innerHTML = `
+          <div><b>घर नंबर:</b> #${idx + 1}</div>
+          <div><b>स्टार्टिंग डेट:</b> ${fmtDDMMYYYY(c.startDate || `${m}-01`)}</div>
+          <div><b>महीना पूरा होने की तारीख:</b> ${fmtDDMMYYYY(c.endDate || monthEndISO(c.startDate || `${m}-01`))}</div>
+          <div><b>मोबाइल:</b> ${esc(c.phone || '-')}</div>
+          <div><b>पता:</b> ${esc(c.address || '-')}</div>
+          <div><b>दूध प्रकार:</b> ${milkLabel(c.type)} (₹${getRate(c)}/kg)</div>
+          <div><b>डिफ़ॉल्ट मात्रा:</b> ${c.defaultKg ? `${c.defaultKg} kg` : 'सेट नहीं'}</div>
+          <div><b>कुल एंट्री (${fmtMonth(m)}):</b> ${ents.length} बार</div>
+        `;
+        document.getElementById('p-rate-hist').innerHTML = `<div class="text-xs font-black text-amber-300">रेट बदलने का इतिहास:</div>` + hist.map(h => `<div class="p-2 rounded-xl bg-amber-500/10 text-xs flex justify-between"><span>${fmtDDMMYYYY(h.effectiveDate)} से</span><b>₹${h.rate}/kg</b></div>`).join('');
+        document.getElementById('p-kg').textContent = `${kg.toFixed(1)} kg`; document.getElementById('p-bill').textContent = inr(bill);
+        document.getElementById('p-paid').textContent = inr(paid); document.getElementById('p-due').textContent = inr(Math.max(0, bill - paid));
+        document.getElementById('p-payments').innerHTML = pays.length ? pays.map(p => `<div class="flex items-center justify-between p-2 rounded-xl bg-black/20 text-xs"><span>${fmtDDMMYYYY(p.date)} • <b>${inr(p.amount)}</b></span><span class="flex gap-1.5"><button type="button" onclick="dkCloseModal('modal-profile');dkOpenPayment('${cid}','${p.id}')" class="px-2 py-1 rounded bg-amber-700 text-white font-bold">बदलें</button><button type="button" onclick="dkDeletePayment('${p.id}','${cid}')" class="px-2 py-1 rounded bg-rose-700 text-white font-bold">हटाएँ</button></span></div>`).join('') : '<p class="text-xs opacity-70">इस महीने कोई जमा नहीं।</p>';
+        openModal('modal-profile', () => dkCloseModal('modal-profile'));
+      };
+
+      function renderCustomers() {
+        document.getElementById('customers-grid').innerHTML = state.customers.map((c, idx) => `
+          <div class="dk-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-700 text-amber-50 text-[11px] font-black mb-1">घर #${idx + 1}</span>
+                <h3 class="text-base font-black">${esc(c.name)}</h3>
+                <p class="text-xs opacity-80">${milkLabel(c.type)} • <b>₹${getRate(c)}/kg</b> • 📞 ${esc(c.phone || '-')}${c.defaultKg ? ` • ${c.defaultKg} kg` : ''}</p>
+                <p class="text-[11px] opacity-75">📅 ${fmtDDMMYYYY(c.startDate)} → ${fmtDDMMYYYY(c.endDate)}</p>
+                <p class="text-[11px] opacity-70">📍 ${esc(c.address || '-')}</p>
+              </div>
+              <div class="flex flex-col gap-1 shrink-0">
+                <button type="button" onclick="dkMoveCustomer('${c.id}',-1)" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg dk-input text-xs font-black disabled:opacity-35">▲</button>
+                <button type="button" onclick="dkMoveCustomer('${c.id}',1)" ${idx === state.customers.length - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg dk-input text-xs font-black disabled:opacity-35">▼</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="dkOpenProfile('${c.id}')" class="px-2.5 py-2 rounded-xl bg-amber-700 text-amber-50 text-xs font-black">प्रोफ़ाइल</button>
+              <button type="button" onclick="dkOpenCustomerModal('${c.id}')" class="px-2.5 py-2 rounded-xl dk-input text-xs font-black">बदलें / रेट</button>
+              <button type="button" onclick="dkDeleteCustomer('${c.id}')" class="px-2.5 py-2 rounded-xl bg-rose-700 text-white text-xs font-black">हटाएँ</button>
+            </div>
+          </div>`).join('');
+      }
+
+      window.dkShiftKhataMonth = d => { const p = (khataMonth || monthISO()).split('-'); const dt = new Date(+p[0], +p[1]-1+d, 1); khataMonth = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; renderKhata(); };
+      window.dkOpenPayment = (cid, pid) => {
+        const c = state.customers.find(x => x.id === cid); if (!c) return;
+        const p = pid ? state.payments.find(x => x.id === pid) : null;
+        document.getElementById('pay-cid').value = cid; document.getElementById('pay-id').value = p ? p.id : '';
+        document.getElementById('pay-title').textContent = p ? `भुगतान बदलें: ${c.name}` : `भुगतान: ${c.name}`;
+        document.getElementById('pay-amt').value = p ? p.amount : ''; document.getElementById('pay-date').value = p ? p.date : todayISO();
+        openModal('modal-payment', () => dkCloseModal('modal-payment'));
+      };
+      window.dkSavePayment = e => {
+        e.preventDefault(); const cid = document.getElementById('pay-cid').value, pid = document.getElementById('pay-id').value;
+        const amt = Number(document.getElementById('pay-amt').value || 0), date = document.getElementById('pay-date').value || todayISO();
+        if (!cid || amt <= 0) return;
+        if (pid) { const p = state.payments.find(x => x.id === pid); if (p) { p.amount = amt; p.date = date; } }
+        else state.payments.push({ id: 'p_' + Date.now(), customerId: cid, date, amount: amt });
+        saveState(); dkCloseModal('modal-payment'); renderKhata(); renderIncome(); toast(`${inr(amt)} जमा ✅`);
+      };
+      window.dkDeletePayment = (pid, cid) => { state.payments = state.payments.filter(p => p.id !== pid); saveState(); renderKhata(); renderIncome(); if (cid) window.dkOpenProfile(cid); toast('जमा हटाया गया'); };
+
+      function renderKhata() {
+        if (!khataMonth) khataMonth = monthISO(); document.getElementById('khata-month-label').textContent = fmtMonth(khataMonth);
+        const sel = document.getElementById('khata-cust-select'), cur = sel.value || 'all';
+        sel.innerHTML = '<option value="all">सभी ग्राहक</option>' + state.customers.map((c, i) => `<option value="${c.id}">#${i + 1} ${esc(c.name)}</option>`).join('');
+        if (cur !== 'all' && state.customers.some(c => c.id === cur)) sel.value = cur;
+        const filterId = sel.value || 'all', valid = new Set(state.customers.map(c => c.id));
+        const ents = dedupe(state.entries.filter(e => valid.has(e.customerId) && e.date.startsWith(khataMonth)));
+        const pays = state.payments.filter(p => valid.has(p.customerId) && p.date.startsWith(khataMonth));
+        let tKg = 0, tBill = 0, tPaid = 0;
+        const cards = [];
+        state.customers.forEach((c, idx) => {
+          const kg = ents.filter(e => e.customerId === c.id).reduce((s, e) => s + e.kg, 0), bill = ents.filter(e => e.customerId === c.id).reduce((s, e) => s + e.amount, 0);
+          const paid = pays.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0), due = Math.max(0, bill - paid);
+          tKg += kg; tBill += bill; tPaid += paid;
+          if (filterId !== 'all' && filterId !== c.id) return;
+          cards.push(`<div class="dk-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-base font-black"><span class="text-amber-400">#${idx + 1}</span> ${esc(c.name)}</h3><p class="text-xs opacity-80">${kg.toFixed(1)} kg • बिल ${inr(bill)} • जमा ${inr(paid)} • बकाया <b>${inr(due)}</b></p></div><div class="flex gap-2"><button type="button" onclick="dkOpenPayment('${c.id}')" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-black">₹ जमा</button><button type="button" onclick="dkOpenBill('${c.id}','${khataMonth}')" class="px-3 py-2 rounded-xl bg-amber-700 text-amber-50 text-xs font-black">🧾 बिल</button></div></div>`);
+        });
+        document.getElementById('khata-cards').innerHTML = cards.join('');
+        document.getElementById('k-kg').textContent = `${tKg.toFixed(1)} kg`; document.getElementById('k-bill').textContent = inr(tBill); document.getElementById('k-paid').textContent = inr(tPaid); document.getElementById('k-due').textContent = inr(Math.max(0, tBill - tPaid));
+      }
+
+      function computeRateSegments(ents) {
+        const segMap = new Map();
+        ents.forEach(e => {
+          const r = Number(e.rate || 0);
+          const cur = segMap.get(r) || { rate: r, kg: 0, amount: 0, minDate: e.date, maxDate: e.date };
+          cur.kg += Number(e.kg || 0); cur.amount += Number(e.amount || 0);
+          if (e.date < cur.minDate) cur.minDate = e.date;
+          if (e.date > cur.maxDate) cur.maxDate = e.date;
+          segMap.set(r, cur);
+        });
+        return Array.from(segMap.values()).sort((a, b) => a.minDate.localeCompare(b.minDate));
+      }
+
+      async function buildIncomeCanvas(ym) {
+        const valid = new Set(state.customers.map(c => c.id));
+        const ents = dedupe(state.entries.filter(e => valid.has(e.customerId) && e.date.startsWith(ym)));
+        const pays = state.payments.filter(p => valid.has(p.customerId) && p.date.startsWith(ym));
+        const rows = state.customers.map((c, idx) => {
+          const cEnts = ents.filter(e => e.customerId === c.id);
+          const kg = cEnts.reduce((s, e) => s + e.kg, 0), bill = cEnts.reduce((s, e) => s + e.amount, 0);
+          const paid = pays.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+          return { name: `#${idx + 1} ${c.name}`, kg, bill, paid, due: Math.max(0, bill - paid) };
+        });
+        const exM = (state.extras || []).filter(x => x.date.startsWith(ym));
+        if (exM.length) {
+          const exKg = exM.reduce((s, x) => s + x.kg, 0), exAmt = exM.reduce((s, x) => s + x.amount, 0);
+          const exPaid = exM.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
+          rows.push({ name: '⚡ एक्स्ट्रा दूध', kg: exKg, bill: exAmt, paid: exPaid, due: Math.max(0, exAmt - exPaid) });
+        }
+        const segs = computeRateSegments(ents);
+        const totalKg = rows.reduce((s, r) => s + r.kg, 0), totalBill = rows.reduce((s, r) => s + r.bill, 0), totalPaid = rows.reduce((s, r) => s + r.paid, 0), totalDue = Math.max(0, totalBill - totalPaid);
+        const segH = segs.length ? (42 + segs.length * 36) : 0;
+        const W = 1080, rowH = 56, H = Math.max(1060, 440 + rows.length * rowH + segH + 110);
+        const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#EFE5D6'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#FFFDF8'; ctx.fillRect(32, 32, W - 64, H - 64);
+        ctx.strokeStyle = '#6E3B1E'; ctx.lineWidth = 6; ctx.strokeRect(32, 32, W - 64, H - 64);
+        ctx.fillStyle = '#5A2D16'; ctx.fillRect(54, 54, W - 108, 156);
+        const logo = localStorage.getItem(LOGO_KEY);
+        let textX = 82;
+        if (logo) {
+          await new Promise(res => {
+            const img = new Image();
+            img.onload = () => {
+              ctx.save(); ctx.beginPath(); ctx.roundRect(74, 72, 120, 120, 22); ctx.clip();
+              ctx.drawImage(img, 74, 72, 120, 120); ctx.restore();
+              ctx.strokeStyle = '#FFE8B8'; ctx.lineWidth = 3; ctx.strokeRect(74, 72, 120, 120);
+              res();
+            };
+            img.onerror = res; img.src = logo;
+          });
+          textX = 216;
+        }
+        ctx.fillStyle = '#FFE8B8'; ctx.font = 'bold 38px Inter, sans-serif'; ctx.fillText(state.vendor.shopName, textX, 114);
+        ctx.fillStyle = '#F7DEC0'; ctx.font = '22px Inter, sans-serif'; ctx.fillText(`मासिक आय रिपोर्ट: ${fmtMonth(ym)} (${ym})`, textX, 162);
+        [['कुल दूध', `${totalKg.toFixed(1)} kg`, '#FDF2D6', '#24140A'], ['कुल आमदनी', inr(totalBill), '#FDF2D6', '#5A2D16'], ['जमा', inr(totalPaid), '#E6F4EC', '#1F6E4A'], ['बकाया', inr(totalDue), '#FDECEC', '#B42318']].forEach(([lbl, val, bg, fg], i) => {
+          const x = 54 + i * 242; ctx.fillStyle = bg; ctx.fillRect(x, 232, 222, 108); ctx.fillStyle = '#5C3A21'; ctx.font = 'bold 20px Inter, sans-serif'; ctx.fillText(lbl, x + 16, 268); ctx.fillStyle = fg; ctx.font = 'bold 28px Inter, sans-serif'; ctx.fillText(val, x + 16, 314);
+        });
+        const tTop = 366; ctx.fillStyle = '#1F6E4A'; ctx.fillRect(54, tTop, W - 108, 56); ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 23px Inter, sans-serif';
+        ['ग्राहक', 'दूध (kg)', 'बिल', 'जमा', 'बकाया'].forEach((h, i) => ctx.fillText(h, 74 + i * 192, tTop + 36));
+        rows.forEach((r, idx) => {
+          const y = tTop + 56 + idx * rowH; ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#FAF3E8'; ctx.fillRect(54, y, W - 108, rowH);
+          ctx.strokeStyle = '#DECBB2'; ctx.lineWidth = 1.5; ctx.strokeRect(54, y, W - 108, rowH);
+          ctx.fillStyle = '#24140A'; ctx.font = '22px Inter, sans-serif';
+          [r.name, r.kg.toFixed(1), inr(r.bill), inr(r.paid), inr(r.due)].forEach((val, i) => ctx.fillText(String(val), 74 + i * 192, y + 36));
+        });
+        if (segs.length) {
+          const sy = tTop + 56 + rows.length * rowH + 22;
+          ctx.fillStyle = '#FDF2D6'; ctx.fillRect(54, sy, W - 108, segH);
+          ctx.fillStyle = '#5A2D16'; ctx.font = 'bold 22px Inter, sans-serif'; ctx.fillText('रेट अनुसार जोड़ (Rate-wise Calculation):', 74, sy + 32);
+          ctx.fillStyle = '#24140A'; ctx.font = '20px Inter, sans-serif';
+          segs.forEach((s, i) => ctx.fillText(`• ${fmtDDMMYYYY(s.minDate)} – ${fmtDDMMYYYY(s.maxDate)} @ ₹${s.rate}/kg : ${s.kg.toFixed(1)} kg = ${inr(s.amount)}`, 74, sy + 64 + i * 34));
+        }
+        return canvas;
+      }
+
+      function canvasToPdfBlob(canvas) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob(async blob => {
+            if (!blob) return reject(new Error('PNG failed'));
+            const w = canvas.width, h = canvas.height, enc = new TextEncoder();
+            const parts = []; let off = 0; const push = s => { const b = enc.encode(s); parts.push(b); off += b.length; };
+            const offsets = [0], addObj = body => { offsets.push(off); push(body); };
+            push('%PDF-1.4\n');
+            addObj('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+            addObj('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+            addObj('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+            offsets.push(off);
+            const stream = 'q 595 0 0 842 0 0 cm /Im0 Do Q\n';
+            const ctx = canvas.getContext('2d'), rgba = ctx.getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
+            for (let i = 0, j = 0; i < rgba.length; i += 4) { rgb[j++] = rgba[i]; rgb[j++] = rgba[i+1]; rgb[j++] = rgba[i+2]; }
+            const cs = new CompressionStream('deflate'), writer = cs.writable.getWriter(); writer.write(rgb); writer.close();
+            const comp = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+            push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${comp.length} >>\nstream\n`);
+            parts.push(comp); off += comp.length; push('\nendstream\nendobj\n');
+            addObj(`5 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`);
+            const xref = off; push(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+            for (let i = 1; i < offsets.length; i++) push(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+            push(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+            resolve(new Blob(parts, { type: 'application/pdf' }));
+          }, 'image/png');
+        });
+      }
+
+      window.dkDownloadIncomePdf = async () => {
+        const ym = incomeMonth || monthISO();
+        try {
+          const canvas = await buildIncomeCanvas(ym), blob = await canvasToPdfBlob(canvas), url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `DudhKhata_Income_${ym}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000); toast(`PDF डाउनलोड: DudhKhata_Income_${ym}.pdf`);
+        } catch (_) {
+          const canvas = await buildIncomeCanvas(ym), a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png'); a.download = `DudhKhata_Income_${ym}.png`; document.body.appendChild(a); a.click(); a.remove();
+          toast('PNG डाउनलोड हुआ');
+        }
+      };
+
+      window.dkOpenBill = async (cid, ym) => {
+        const idx = state.customers.findIndex(x => x.id === cid); if (idx === -1) return;
+        const c = state.customers[idx];
+        const v = state.vendor, ents = dedupe(state.entries.filter(e => e.customerId === cid && e.date.startsWith(ym))).sort((a, b) => a.date.localeCompare(b.date));
+        const byDate = {}; ents.forEach(e => { if (!byDate[e.date]) byDate[e.date] = { date: e.date, m: 0, ev: 0, rate: e.rate, amt: 0 }; if (e.shift === 'morning') byDate[e.date].m += e.kg; else byDate[e.date].ev += e.kg; byDate[e.date].rate = e.rate; byDate[e.date].amt += e.amount; });
+        const rows = Object.values(byDate), totalKg = ents.reduce((s, e) => s + e.kg, 0), bill = ents.reduce((s, e) => s + e.amount, 0);
+        const paid = state.payments.filter(p => p.customerId === cid && p.date.startsWith(ym)).reduce((s, p) => s + Number(p.amount || 0), 0), due = Math.max(0, bill - paid);
+        const segs = computeRateSegments(ents);
+        const segBoxH = segs.length ? (44 + segs.length * 36) : 0;
+        const W = 1080, rowH = 56, tableTop = 342, qrBlockH = 430;
+        const H = Math.max(1380, tableTop + 60 + rows.length * rowH + 225 + segBoxH + qrBlockH);
+        const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#EFE5D6'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#FFFDF8'; ctx.fillRect(32, 32, W - 64, H - 64);
+        ctx.strokeStyle = '#6E3B1E'; ctx.lineWidth = 6; ctx.strokeRect(32, 32, W - 64, H - 64);
+        ctx.fillStyle = '#5A2D16'; ctx.fillRect(54, 54, W - 108, 174);
+
+        const logo = localStorage.getItem(LOGO_KEY);
+        let textX = 82;
+        if (logo) {
+          await new Promise(res => {
+            const img = new Image();
+            img.onload = () => {
+              ctx.save(); ctx.beginPath(); ctx.roundRect(74, 72, 136, 136, 24); ctx.clip();
+              ctx.drawImage(img, 74, 72, 136, 136); ctx.restore();
+              ctx.strokeStyle = '#FFE8B8'; ctx.lineWidth = 3; ctx.strokeRect(74, 72, 136, 136);
+              res();
+            };
+            img.onerror = res; img.src = logo;
+          });
+          textX = 232;
+        }
+        ctx.fillStyle = '#FFE8B8'; ctx.font = 'bold 40px Inter, sans-serif'; ctx.fillText(v.shopName, textX, 112);
+        ctx.fillStyle = '#F7DEC0'; ctx.font = '23px Inter, sans-serif'; ctx.fillText(`विक्रेता: ${v.ownerName} • फ़ोन: ${v.phone}`, textX, 156); ctx.fillText(`पता: ${v.address}`, textX, 198);
+
+        ctx.fillStyle = '#F6ECDC'; ctx.fillRect(54, 248, W - 108, 72); ctx.fillStyle = '#2B160B'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.fillText(`ग्राहक: #${idx + 1} ${c.name} (${milkLabel(c.type)}) | माह: ${fmtMonth(ym)}`, 80, 294);
+        const xs = [54, 274, 414, 554, 704, 844]; ctx.fillStyle = '#1F6E4A'; ctx.fillRect(54, tableTop, W - 108, 60); ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 24px Inter, sans-serif';
+        ['तारीख', 'सुबह', 'शाम', 'कुल kg', 'दर', 'राशि'].forEach((h, i) => ctx.fillText(h, xs[i] + 16, tableTop + 39));
+        rows.forEach((r, i) => {
+          const y = tableTop + 60 + i * rowH; ctx.fillStyle = i % 2 === 0 ? '#FFFFFF' : '#FAF3E8'; ctx.fillRect(54, y, W - 108, rowH);
+          ctx.strokeStyle = '#DECBB2'; ctx.lineWidth = 1.5; ctx.strokeRect(54, y, W - 108, rowH);
+          ctx.fillStyle = '#24140A'; ctx.font = '23px Inter, sans-serif';
+          [fmtDDMMYYYY(r.date), r.m ? r.m + ' kg' : '-', r.ev ? r.ev + ' kg' : '-', (r.m + r.ev).toFixed(1), '₹' + r.rate, inr(r.amt)].forEach((val, j) => ctx.fillText(String(val), xs[j] + 16, y + 37));
+        });
+        let nextY = tableTop + 60 + rows.length * rowH + 22;
+        if (segs.length) {
+          ctx.fillStyle = '#F6ECDC'; ctx.fillRect(54, nextY, W - 108, segBoxH);
+          ctx.fillStyle = '#5A2D16'; ctx.font = 'bold 22px Inter, sans-serif'; ctx.fillText('रेट अनुसार जोड़:', 78, nextY + 32);
+          ctx.fillStyle = '#24140A'; ctx.font = '21px Inter, sans-serif';
+          segs.forEach((s, i) => ctx.fillText(`${fmtDDMMYYYY(s.minDate)} – ${fmtDDMMYYYY(s.maxDate)} @ ₹${s.rate}/kg = ${s.kg.toFixed(1)} kg (${inr(s.amount)})`, 78, nextY + 64 + i * 34));
+          nextY += segBoxH + 16;
+        }
+        const sumY = nextY; ctx.fillStyle = '#FDF2D6'; ctx.fillRect(54, sumY, W - 108, 160); ctx.fillStyle = '#24140A'; ctx.font = 'bold 29px Inter, sans-serif';
+        ctx.fillText(`कुल दूध: ${totalKg.toFixed(1)} kg`, 84, sumY + 54); ctx.fillText(`कुल बिल: ${inr(bill)}`, 540, sumY + 54);
+        ctx.fillStyle = '#1F6E4A'; ctx.fillText(`जमा: ${inr(paid)}`, 84, sumY + 118); ctx.fillStyle = '#B42318'; ctx.fillText(`बकाया: ${inr(due)}`, 540, sumY + 118);
+
+        const qrBoxY = sumY + 190, qrSize = 310, qx = Math.round((W - qrSize) / 2);
+        ctx.fillStyle = '#FAF3E8'; ctx.fillRect(54, qrBoxY, W - 108, qrSize + 86);
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 3; ctx.strokeRect(54, qrBoxY, W - 108, qrSize + 86);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(qx, qrBoxY + 18, qrSize, qrSize);
+        ctx.strokeStyle = '#5A2D16'; ctx.lineWidth = 4; ctx.strokeRect(qx, qrBoxY + 18, qrSize, qrSize);
+        const qr = localStorage.getItem(QR_KEY);
+        if (qr) await new Promise(res => { const img = new Image(); img.onload = () => { ctx.drawImage(img, qx + 12, qrBoxY + 30, qrSize - 24, qrSize - 24); res(); }; img.onerror = res; img.src = qr; });
+        else { ctx.fillStyle = '#5A2D16'; ctx.font = 'bold 30px Inter, sans-serif'; ctx.fillText('QR कोड नहीं है', qx + 62, qrBoxY + 182); }
+        ctx.fillStyle = '#2B160B'; ctx.font = 'bold 30px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Pay with QR Code', W / 2, qrBoxY + qrSize + 64); ctx.textAlign = 'left';
+
+        billUrl = canvas.toDataURL('image/png'); billName = `Bill_${c.name.replace(/\s+/g, '_')}_${ym}.png`; billPhone = normPhone(c.phone);
+        const segText = segs.map(s => `${fmtDDMMYYYY(s.minDate)}–${fmtDDMMYYYY(s.maxDate)} @₹${s.rate}=${inr(s.amount)}`).join(', ');
+        billMsg = `🐄 *${v.shopName}* (${fmtMonth(ym)})\nग्राहक: *#${idx + 1} ${c.name}*\nदूध: ${totalKg.toFixed(1)} kg | बिल: ${inr(bill)} | जमा: ${inr(paid)} | बकाया: *${inr(due)}*\n${segText}`;
+        document.getElementById('bill-img').src = billUrl; document.getElementById('bill-note').classList.add('hidden');
+        openModal('modal-bill', () => dkCloseModal('modal-bill'));
+      };
+      window.dkDownloadBillPng = () => { if (!billUrl) return; const a = document.createElement('a'); a.href = billUrl; a.download = billName; document.body.appendChild(a); a.click(); a.remove(); toast(`डाउनलोड: ${billName}`); };
+      window.dkOpenWhatsApp = () => {
+        const note = document.getElementById('bill-note');
+        if (!billPhone || billPhone.length < 10) { note.textContent = '⚠️ ग्राहक का सही मोबाइल नंबर दर्ज नहीं है।'; note.classList.remove('hidden'); return; }
+        note.textContent = 'ℹ️ ग्राहक की WhatsApp चैट खुल रही है — डाउनलोड की हुई इमेज भेज दें।'; note.classList.remove('hidden');
+        const enc = encodeURIComponent(billMsg);
+        try { window.location.href = `whatsapp://send?phone=${billPhone}&text=${enc}`; } catch (_) {}
+        setTimeout(() => { if (!document.hidden) window.open(`https://wa.me/${billPhone}?text=${enc}`, '_blank', 'noopener,noreferrer'); }, 700);
+      };
+
+      window.dkShiftIncomeMonth = d => { const p = (incomeMonth || monthISO()).split('-'); const dt = new Date(+p[0], +p[1]-1+d, 1); incomeMonth = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; renderIncome(); };
+      function renderIncome() {
+        if (!incomeMonth) incomeMonth = monthISO();
+        const valid = new Set(state.customers.map(c => c.id)), cleanEnts = dedupe(state.entries.filter(e => valid.has(e.customerId))), cleanPays = state.payments.filter(p => valid.has(p.customerId));
+        if (cleanEnts.length !== state.entries.length || cleanPays.length !== state.payments.length) { state.entries = cleanEnts; state.payments = cleanPays; try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {} }
+        document.getElementById('inc-month-label').textContent = fmtMonth(incomeMonth); document.getElementById('inc-badge').textContent = incomeMonth;
+        document.getElementById('inc-shop').textContent = state.vendor.shopName; document.getElementById('inc-sub').textContent = `विक्रेता: ${state.vendor.ownerName} • ${state.vendor.phone}`;
+        const ents = state.entries.filter(e => e.date.startsWith(incomeMonth)), pays = state.payments.filter(p => p.date.startsWith(incomeMonth));
+        const exM = (state.extras || []).filter(x => x.date.startsWith(incomeMonth));
+        const exKg = exM.reduce((s, x) => s + x.kg, 0), exAmt = exM.reduce((s, x) => s + x.amount, 0), exPaid = exM.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
+        const totalKg = ents.reduce((s, e) => s + e.kg, 0) + exKg;
+        const totalBill = ents.reduce((s, e) => s + e.amount, 0) + exAmt;
+        const totalPaid = pays.reduce((s, p) => s + Number(p.amount || 0), 0) + exPaid;
+        document.getElementById('inc-kg').textContent = `${totalKg.toFixed(1)} kg`; document.getElementById('inc-bill').textContent = inr(totalBill); document.getElementById('inc-paid').textContent = inr(totalPaid); document.getElementById('inc-due').textContent = inr(Math.max(0, totalBill - totalPaid));
+        const custRows = state.customers.map((c, idx) => {
+          const kg = ents.filter(e => e.customerId === c.id).reduce((s, e) => s + e.kg, 0), bill = ents.filter(e => e.customerId === c.id).reduce((s, e) => s + e.amount, 0), paid = pays.filter(p => p.customerId === c.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+          return `<tr class="border-b border-amber-600/15"><td class="py-2 pr-2 font-bold">#${idx + 1} ${esc(c.name)}</td><td class="py-2 px-2 text-right">${kg.toFixed(1)}</td><td class="py-2 px-2 text-right">${inr(bill)}</td><td class="py-2 px-2 text-right text-emerald-400">${inr(paid)}</td><td class="py-2 pl-2 text-right font-black text-rose-400">${inr(Math.max(0, bill - paid))}</td></tr>`;
+        });
+        const exRow = exM.length ? `<tr class="border-b border-amber-600/25 bg-amber-500/10"><td class="py-2 pr-2 font-black text-amber-300">⚡ एक्स्ट्रा दूध</td><td class="py-2 px-2 text-right font-bold">${exKg.toFixed(1)}</td><td class="py-2 px-2 text-right font-bold">${inr(exAmt)}</td><td class="py-2 px-2 text-right text-emerald-400 font-bold">${inr(exPaid)}</td><td class="py-2 pl-2 text-right font-black text-rose-400">${inr(Math.max(0, exAmt - exPaid))}</td></tr>` : '';
+        document.getElementById('inc-tbody').innerHTML = custRows.join('') + exRow;
+      }
+
+      function fillSettings() {
+        document.getElementById('s-shop').value = state.vendor.shopName || '';
+        document.getElementById('s-owner').value = state.vendor.ownerName || '';
+        document.getElementById('s-phone').value = state.vendor.phone || '';
+        document.getElementById('s-upi').value = state.vendor.upiId || '';
+        document.getElementById('s-address').value = state.vendor.address || '';
+      }
+      window.dkSaveSettings = e => {
+        e.preventDefault();
+        state.vendor = {
+          shopName: document.getElementById('s-shop').value.trim(),
+          ownerName: document.getElementById('s-owner').value.trim(),
+          phone: document.getElementById('s-phone').value.trim(),
+          upiId: document.getElementById('s-upi').value.trim(),
+          address: document.getElementById('s-address').value.trim()
+        };
+        saveState(); renderIncome(); toast('डेयरी जानकारी सेव ✅');
+      };
+
+      window.dkUploadLogo = ev => {
+        const f = ev.target.files && ev.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas'); c.width = 320; c.height = 320; const ctx = c.getContext('2d');
+            ctx.fillStyle = '#5A2D16'; ctx.fillRect(0, 0, 320, 320);
+            const scale = Math.max(320 / img.width, 320 / img.height);
+            const dw = img.width * scale, dh = img.height * scale;
+            ctx.drawImage(img, (320 - dw) / 2, (320 - dh) / 2, dw, dh);
+            localStorage.setItem(LOGO_KEY, c.toDataURL('image/png', 0.92));
+            updateHeader(); renderLogo(); toast('डेयरी फ़ोटो/लोगो सेव ✅');
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      window.dkClearLogo = () => { localStorage.removeItem(LOGO_KEY); updateHeader(); renderLogo(); toast('फ़ोटो हटाई गई'); };
+      function renderLogo() {
+        const img = document.getElementById('logo-preview'), st = document.getElementById('logo-status'), logo = localStorage.getItem(LOGO_KEY);
+        if (logo) { img.src = logo; img.classList.remove('hidden'); st.textContent = 'फ़ोटो हेडर और बिल के ऊपर छपेगी।'; }
+        else { img.removeAttribute('src'); img.classList.add('hidden'); st.textContent = 'कोई फ़ोटो अपलोड नहीं है।'; }
+      }
+
+      window.dkUploadQr = ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = 360; c.height = 360; const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 360, 360); ctx.drawImage(img, 12, 12, 336, 336); localStorage.setItem(QR_KEY, c.toDataURL('image/png', 0.92)); renderQr(); toast('QR सेव ✅'); }; img.src = r.result; }; r.readAsDataURL(f); };
+      window.dkClearQr = () => { localStorage.removeItem(QR_KEY); renderQr(); toast('QR हटाया गया'); };
+      function renderQr() { const img = document.getElementById('qr-preview'), st = document.getElementById('qr-status'), qr = localStorage.getItem(QR_KEY); if (qr) { img.src = qr; img.classList.remove('hidden'); st.textContent = 'QR बिल के नीचे बड़े आकार में छपेगा।'; } else { img.removeAttribute('src'); img.classList.add('hidden'); st.textContent = 'कोई QR अपलोड नहीं है।'; } }
+
+      window.dkExportJson = () => {
+        const payload = { app: 'DudhKhata', exportedAt: new Date().toISOString(), state, qr: localStorage.getItem(QR_KEY) || null, logo: localStorage.getItem(LOGO_KEY) || null };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob), fname = `DudhKhata_Backup_${todayISO()}.json`;
+        const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000); toast(`एक्सपोर्ट: ${fname}`);
+      };
+      window.dkImportJson = ev => {
+        const f = ev.target.files && ev.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || '{}'));
+            const next = parsed && parsed.state ? parsed.state : parsed;
+            state = normalizeState(next); saveState();
+            if (parsed && typeof parsed.qr === 'string' && parsed.qr.startsWith('data:image/')) localStorage.setItem(QR_KEY, parsed.qr);
+            if (parsed && typeof parsed.logo === 'string' && parsed.logo.startsWith('data:image/')) localStorage.setItem(LOGO_KEY, parsed.logo);
+            applyTheme(); updateHeader(); fillSettings(); renderLogo(); renderQr(); renderToday(); renderCustomers(); renderKhata(); renderIncome();
+            toast('JSON डेटा रिस्टोर ✅');
+          } catch (_) { toast('अमान्य JSON फ़ाइल'); }
+          ev.target.value = '';
+        };
+        r.readAsText(f);
+      };
+
+      const isEditable = t => !!(t && t.closest && t.closest('input, textarea, select'));
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+      let lastTap = 0;
+      document.addEventListener('touchstart', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      document.addEventListener('touchend', e => { if (isEditable(e.target)) return; const now = Date.now(); if (now - lastTap <= 320) e.preventDefault(); lastTap = now; }, { passive: false });
+      window.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+      document.addEventListener('contextmenu', e => { if (!isEditable(e.target)) e.preventDefault(); });
+      ['copy', 'cut', 'selectstart'].forEach(n => document.addEventListener(n, e => { if (!isEditable(e.target)) e.preventDefault(); }));
+
+      document.addEventListener('DOMContentLoaded', () => {
+        try { history.replaceState({ dkRoot: true }, '', location.href); } catch (_) {}
+        state = loadState(); recalculateEntriesFromCustomerHistory();
+        khataMonth = monthISO(); incomeMonth = monthISO(); document.getElementById('route-date').value = todayISO();
+        applyTheme(); updateHeader(); fillSettings(); renderLogo(); renderQr(); window.dkOnRouteChange(); renderCustomers(); renderKhata(); renderIncome();
+
+        splashTimer = setTimeout(() => {
+          const sp = document.getElementById('dk-splash'); if (!sp) return;
+          sp.classList.add('fade');
+          setTimeout(() => sp.classList.add('gone'), 420);
+        }, SPLASH_MS);
+        splashFallback = setTimeout(() => {
+          const sp = document.getElementById('dk-splash'); if (sp) sp.classList.add('gone');
+        }, SPLASH_MS + 800);
+      });
+    })();
+  </script>
+</body>
+</html>
